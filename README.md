@@ -16,6 +16,9 @@ It never commits, never merges and never dismisses a finding.
 > Anthropic provider was only run against a local fake HTTP server. The demo uses a
 > rule-based `fake` provider. Nothing here says how accurate a real model's verdicts are.
 
+**Live demo:** [pull request 1](https://github.com/Jizel14/semgrep-ai-triage/pull/1) shows the comment the action
+writes on GitHub (fake provider, deliberately vulnerable change).
+
 ## Quick start
 
 Needs Python 3.10+ and nothing else. From a clone:
@@ -182,8 +185,7 @@ flowchart LR
 - The verdict is per group, not remembered between runs: every push asks the model again.
 - Very long reports are cut to one line per group; past that, entries are counted but not
   listed (highest severity first). The job log has all of them as JSON.
-- Not run on GitHub: the action, both workflows, registry rulesets such as `p/default`,
-  Python 3.10 and the `ruff` lint step.
+- Registry rulesets such as `p/default` have not been run.
 
 See [docs/threat-model.md](docs/threat-model.md).
 
