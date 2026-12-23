@@ -1,0 +1,43 @@
+name: Semgrep AI triage
+description: Run Semgrep on the files a pull request changes and post one triage comment.
+inputs:
+  provider:
+    description: "anthropic, or fake (rule-based demo, no model)"
+    default: anthropic
+  anthropic-api-key:
+    description: "Anthropic API key. Empty (for example on fork PRs) lists findings untriaged."
+    default: ""
+  model:
+    description: "Anthropic model id. Empty uses the default."
+    default: ""
+  semgrep-config:
+    description: "p/... or r/... registry ruleset, or a rules file in the repository"
+    default: p/default
+  fail-on:
+    description: "none, low, medium or high. Based on Semgrep severity, never on the model."
+    default: none
+  max-findings:
+    description: "Most finding groups sent to the model (0-200). The rest are listed untriaged."
+    default: "20"
+  context-lines:
+    description: "Lines of code sent before and after each match (0-50)"
+    default: "10"
+  github-token:
+    description: "Token used to list changed files and write the comment"
+    default: ${{ github.token }}
+runs:
+  using: composite
+  steps:
+    - name: Scan and triage
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        INPUT_PROVIDER: ${{ inputs.provider }}
+        ANTHROPIC_API_KEY: ${{ inputs.anthropic-api-key }}
+        INPUT_MODEL: ${{ inputs.model }}
+        INPUT_SEMGREP_CONFIG: ${{ inputs.semgrep-config }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_MAX_FINDINGS: ${{ inputs.max-findings }}
+        INPUT_CONTEXT_LINES: ${{ inputs.context-lines }}
+        TRIAGE_GITHUB_TOKEN: ${{ inputs.github-token }}
+      run: python3 -I "$ACTION_PATH/action_entry.py"

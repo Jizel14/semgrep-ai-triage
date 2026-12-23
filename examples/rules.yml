@@ -1,0 +1,40 @@
+rules:
+  - id: demo-sql-injection
+    languages: [python]
+    severity: ERROR
+    message: SQL query built by string concatenation or formatting.
+    pattern-either:
+      - pattern: $CUR.execute($A + $B, ...)
+      - pattern: $CUR.execute(f"...", ...)
+      - pattern: $CUR.execute($FMT % $ARGS, ...)
+  - id: demo-command-injection
+    languages: [python]
+    severity: ERROR
+    message: Command run through a shell.
+    pattern-either:
+      - pattern: os.system(...)
+      - pattern: subprocess.$F(..., shell=True, ...)
+  - id: demo-js-command-injection
+    languages: [javascript]
+    severity: ERROR
+    message: Command string built from a variable.
+    patterns:
+      - pattern-either:
+          - pattern: exec($CMD, ...)
+          - pattern: execSync($CMD, ...)
+      - pattern-not: exec("...", ...)
+      - pattern-not: execSync("...", ...)
+  - id: demo-hardcoded-secret
+    languages: [python]
+    severity: WARNING
+    message: Secret written in the source code.
+    patterns:
+      - pattern: $NAME = "..."
+      - metavariable-regex:
+          metavariable: $NAME
+          regex: (?i).*(password|secret|token|api_key).*
+  - id: demo-eval
+    languages: [python]
+    severity: WARNING
+    message: eval runs arbitrary code.
+    pattern: eval(...)
